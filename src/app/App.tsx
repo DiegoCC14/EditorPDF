@@ -102,6 +102,9 @@ export default function App() {
     bind('zoom-out', 'pdf:zoom-out')
     bind('toggle-thumbnails', 'pdf:toggle-thumbnails')
     bind('btn-download', 'pdf:download')
+    frameDocument.getElementById('btn-new-pdf')?.addEventListener('click', () => {
+      window.open(`${window.location.origin}/?screen=${mobile ? 'upload-mobile' : 'upload'}`, '_blank', 'noopener,noreferrer')
+    })
     const title = frameDocument.querySelector('#header-doc-title, h1')
     if (title) title.textContent = fileRef.current.name
   }, [mobile])

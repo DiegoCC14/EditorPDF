@@ -11,12 +11,11 @@
     "typecheck": "tsc -b --pretty"
   },
   "dependencies": {
-    "@nutrient-sdk/viewer": "^1.28.0",
     "@vitejs/plugin-react": "latest",
+    "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
     "react": "latest",
     "react-dom": "latest",
-    "react-pdf": "^11.1.0",
     "typescript": "latest",
     "vite": "latest"
   },
