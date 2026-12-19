@@ -1,5 +1,5 @@
 :root {
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
   color: #e5e7eb;
   background: #111827;
   font-synthesis: none;
@@ -13,6 +13,12 @@ button { cursor: pointer; }
 .app-shell { min-height: 100vh; background: #111827; }
 .app-header { height: 56px; display: flex; align-items: center; gap: 20px; padding: 0 20px; border-bottom: 1px solid #273449; background: #172033; }
 .app-status { color: #94a3b8; font-size: 0.85rem; }
+.screen-preview { display: flex; flex-direction: column; min-height: calc(100vh - 56px); background: #0f172a; }
+.screen-selector { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 1px solid #273449; background: #172033; }
+.screen-selector button { border: 1px solid #334155; border-radius: 6px; padding: 8px 12px; color: #cbd5e1; background: #1e293b; }
+.screen-selector button:hover, .screen-selector button.active { border-color: #60a5fa; color: white; background: #2563eb; }
+.screen-frame { flex: 1; min-height: 0; padding: 16px; }
+.screen-frame iframe { display: block; width: 100%; height: 100%; min-height: calc(100vh - 140px); border: 0; border-radius: 8px; background: white; }
 .editor-workspace { display: grid; grid-template-columns: 220px 1fr 240px; min-height: calc(100vh - 56px); }
 .sidebar, .properties-panel { padding: 20px; background: #172033; }
 .sidebar { border-right: 1px solid #273449; }

@@ -1,0 +1,604 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visor PDF — Móvil</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#903F00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B45309',
+        'light-on-primary-container': '#FFF1EB',
+        'light-secondary': '#006C4E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#97F5CC',
+        'light-on-secondary-container': '#007353',
+        'light-tertiary': '#005998',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#0072C0',
+        'light-on-tertiary-container': '#EEF3FF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF9F6',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F6',
+        'light-surface-dim': '#DBDAD7',
+        'light-surface-bright': '#FBF9F6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F0',
+        'light-surface-container': '#EFEEEB',
+        'light-surface-container-high': '#EAE8E5',
+        'light-surface-container-highest': '#E4E2DF',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#FADDCE',
+        'light-on-surface-variant': '#564338',
+        'light-outline': '#897267',
+        'light-outline-variant': '#DDC1B3',
+        'light-inverse-surface': '#30312F',
+        'light-inverse-on-surface': '#F2F0ED',
+        'light-inverse-primary': '#FFB68E',
+        'dark-primary': '#FFB68E',
+        'dark-on-primary': '#532200',
+        'dark-primary-container': '#B45309',
+        'dark-on-primary-container': '#FFF1EB',
+        'dark-secondary': '#7BD8B1',
+        'dark-on-secondary': '#003827',
+        'dark-secondary-container': '#017756',
+        'dark-on-secondary-container': '#9DFBD1',
+        'dark-tertiary': '#9FCAFF',
+        'dark-on-tertiary': '#003259',
+        'dark-tertiary-container': '#0072C0',
+        'dark-on-tertiary-container': '#EEF3FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DF',
+        'dark-surface': '#131412',
+        'dark-surface-dim': '#131412',
+        'dark-surface-bright': '#393938',
+        'dark-surface-container-lowest': '#0E0E0D',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-surface-container-highest': '#343533',
+        'dark-on-surface': '#E4E2DF',
+        'dark-surface-variant': '#564338',
+        'dark-on-surface-variant': '#DDC1B3',
+        'dark-outline': '#A48C7F',
+        'dark-outline-variant': '#564338',
+        'dark-inverse-surface': '#E4E2DF',
+        'dark-inverse-on-surface': '#30312F',
+        'dark-inverse-primary': '#9B4500',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .pdf-sheet-shadow {
+      box-shadow: 0 2px 12px rgba(27, 28, 26, 0.06);
+    }
+    .lasso-cursor {
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Barra superior compacta para móvil -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-low border-b border-light-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-gutter-sm">
+      <!-- Fila 1: Miniaturas, nombre del documento y descarga -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs min-w-0">
+          <!-- COMPONENT: button-icon -->
+          <button id="toggle-thumbnails" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Mostrar u ocultar miniaturas" aria-expanded="true" class="inline-flex items-center justify-center w-8 h-8 shrink-0 rounded bg-transparent text-light-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high hover:text-light-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+          </button>
+
+          <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0" aria-hidden="true">description</span>
+          <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface truncate">Acuerdo_2026.pdf</h1>
+        </div>
+
+        <!-- COMPONENT: button-secondary -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs shrink-0 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md">Descargar</span>
+        </button>
+      </div>
+
+      <!-- Fila 2: Herramienta Borrador, deshacer/rehacer y paginación -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs bg-light-surface-container px-gutter-xs py-gutter-xs rounded border border-light-outline-variant">
+          <!-- COMPONENT: button-with-icon -->
+          <button id="tool-lasso-eraser" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-pressed="true" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">ink_eraser</span>
+            <span data-design-text-token="label-md">Borrador</span>
+          </button>
+
+          <div class="w-px h-5 bg-light-outline-variant" aria-hidden="true"></div>
+
+          <button id="btn-undo" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver atrás" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>
+          </button>
+
+          <button id="btn-redo" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Volver adelante" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">redo</span>
+          </button>
+        </div>
+
+        <span id="page-counter" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">Pág. 1 / 6</span>
+      </div>
+    </header>
+
+    <!-- Tira horizontal de miniaturas arriba del visor -->
+    <aside id="thumbnail-rail" aria-label="Miniaturas de páginas" class="w-full bg-light-surface-container-low border-b border-light-outline-variant px-gutter-md py-gutter-sm flex flex-row items-center gap-gutter-md overflow-x-auto">
+      <!-- Página 1 -->
+      <div class="thumb-item relative group shrink-0 pt-gutter-xs" data-page="1">
+        <button type="button" data-page="1" class="thumb-btn flex flex-col items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <div class="thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border-2 border-light-primary p-gutter-xs flex flex-col gap-1">
+            <div class="h-1 w-8 bg-light-on-surface opacity-70 rounded-sm"></div>
+            <div class="h-1 w-full bg-light-surface-container-highest rounded-sm"></div>
+            <div class="h-1 w-4/5 bg-light-surface-container-highest rounded-sm"></div>
+            <svg class="thumb-strike absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 56 80" hidden>
+              <line x1="6" y1="6" x2="50" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="50" y1="6" x2="6" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+          </div>
+          <span data-design-text-token="mono-sm" class="thumb-num font-mono text-mono-sm text-light-primary tabular-nums">1</span>
+        </button>
+        <button type="button" data-delete-page="1" aria-label="Eliminar página 1" class="delete-thumb-btn absolute top-0 -right-1.5 z-10 w-5 h-5 rounded-full flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant text-light-error transition-colors duration-state-change hover:bg-light-error-container hover:text-light-on-error-container">
+          <span class="material-symbols-outlined text-[12px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+
+      <!-- Página 2 (marcada para eliminar) -->
+      <div class="thumb-item relative group shrink-0 pt-gutter-xs" data-page="2" data-deleted="true">
+        <button type="button" data-page="2" class="thumb-btn flex flex-col items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <div class="thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-error-container border-2 border-light-error p-gutter-xs flex flex-col gap-1">
+            <div class="h-1 w-full bg-light-on-error-container opacity-25 rounded-sm"></div>
+            <div class="h-1 w-4/5 bg-light-on-error-container opacity-25 rounded-sm"></div>
+            <svg class="thumb-strike absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 56 80">
+              <line x1="6" y1="6" x2="50" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="50" y1="6" x2="6" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+          </div>
+          <span data-design-text-token="mono-sm" class="thumb-num font-mono text-mono-sm text-light-error line-through tabular-nums">2</span>
+        </button>
+        <button type="button" data-delete-page="2" aria-label="Restaurar página 2" class="delete-thumb-btn absolute top-0 -right-1.5 z-10 w-5 h-5 rounded-full flex items-center justify-center bg-light-error-container border border-light-error text-light-on-error-container transition-colors duration-state-change hover:bg-light-error hover:text-light-on-error">
+          <span class="material-symbols-outlined text-[12px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+
+      <!-- Página 3 -->
+      <div class="thumb-item relative group shrink-0 pt-gutter-xs" data-page="3">
+        <button type="button" data-page="3" class="thumb-btn flex flex-col items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <div class="thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xs flex flex-col gap-1">
+            <div class="h-1 w-full bg-light-surface-container-highest rounded-sm"></div>
+            <div class="h-1 w-3/4 bg-light-surface-container-highest rounded-sm"></div>
+            <svg class="thumb-strike absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 56 80" hidden>
+              <line x1="6" y1="6" x2="50" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="50" y1="6" x2="6" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+          </div>
+          <span data-design-text-token="mono-sm" class="thumb-num font-mono text-mono-sm text-light-on-surface-variant tabular-nums">3</span>
+        </button>
+        <button type="button" data-delete-page="3" aria-label="Eliminar página 3" class="delete-thumb-btn absolute top-0 -right-1.5 z-10 w-5 h-5 rounded-full flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant text-light-error transition-colors duration-state-change hover:bg-light-error-container hover:text-light-on-error-container">
+          <span class="material-symbols-outlined text-[12px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+
+      <!-- Página 4 -->
+      <div class="thumb-item relative group shrink-0 pt-gutter-xs" data-page="4">
+        <button type="button" data-page="4" class="thumb-btn flex flex-col items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <div class="thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xs flex flex-col gap-1">
+            <div class="h-1 w-full bg-light-surface-container-highest rounded-sm"></div>
+            <div class="h-1 w-4/5 bg-light-surface-container-highest rounded-sm"></div>
+            <svg class="thumb-strike absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 56 80" hidden>
+              <line x1="6" y1="6" x2="50" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="50" y1="6" x2="6" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+          </div>
+          <span data-design-text-token="mono-sm" class="thumb-num font-mono text-mono-sm text-light-on-surface-variant tabular-nums">4</span>
+        </button>
+        <button type="button" data-delete-page="4" aria-label="Eliminar página 4" class="delete-thumb-btn absolute top-0 -right-1.5 z-10 w-5 h-5 rounded-full flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant text-light-error transition-colors duration-state-change hover:bg-light-error-container hover:text-light-on-error-container">
+          <span class="material-symbols-outlined text-[12px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+
+      <!-- Página 5 -->
+      <div class="thumb-item relative group shrink-0 pt-gutter-xs" data-page="5">
+        <button type="button" data-page="5" class="thumb-btn flex flex-col items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <div class="thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xs flex flex-col gap-1">
+            <div class="h-1 w-3/4 bg-light-surface-container-highest rounded-sm"></div>
+            <div class="h-1 w-full bg-light-surface-container-highest rounded-sm"></div>
+            <svg class="thumb-strike absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 56 80" hidden>
+              <line x1="6" y1="6" x2="50" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="50" y1="6" x2="6" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+          </div>
+          <span data-design-text-token="mono-sm" class="thumb-num font-mono text-mono-sm text-light-on-surface-variant tabular-nums">5</span>
+        </button>
+        <button type="button" data-delete-page="5" aria-label="Eliminar página 5" class="delete-thumb-btn absolute top-0 -right-1.5 z-10 w-5 h-5 rounded-full flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant text-light-error transition-colors duration-state-change hover:bg-light-error-container hover:text-light-on-error-container">
+          <span class="material-symbols-outlined text-[12px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+
+      <!-- Página 6 -->
+      <div class="thumb-item relative group shrink-0 pt-gutter-xs" data-page="6">
+        <button type="button" data-page="6" class="thumb-btn flex flex-col items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
+          <div class="thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xs flex flex-col justify-between">
+            <div class="flex flex-col gap-1">
+              <div class="h-1 w-full bg-light-surface-container-highest rounded-sm"></div>
+              <div class="h-1 w-3/4 bg-light-surface-container-highest rounded-sm"></div>
+            </div>
+            <div class="h-1 w-8 bg-light-surface-container-highest rounded-sm"></div>
+            <svg class="thumb-strike absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 56 80" hidden>
+              <line x1="6" y1="6" x2="50" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+              <line x1="50" y1="6" x2="6" y2="74" stroke="#BA1A1A" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+          </div>
+          <span data-design-text-token="mono-sm" class="thumb-num font-mono text-mono-sm text-light-on-surface-variant tabular-nums">6</span>
+        </button>
+        <button type="button" data-delete-page="6" aria-label="Eliminar página 6" class="delete-thumb-btn absolute top-0 -right-1.5 z-10 w-5 h-5 rounded-full flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant text-light-error transition-colors duration-state-change hover:bg-light-error-container hover:text-light-on-error-container">
+          <span class="material-symbols-outlined text-[12px]" aria-hidden="true">delete</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Visor principal de la hoja PDF -->
+    <main class="flex-1 bg-light-surface-container p-gutter-md flex flex-col items-center gap-gutter-md overflow-y-auto">
+      <section aria-label="Visor de documento PDF" class="w-full">
+        <div id="pdf-page" class="relative bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg pdf-sheet-shadow select-none lasso-cursor overflow-hidden">
+          <!-- Botón de eliminar página arriba a la derecha -->
+          <button id="delete-current-page" type="button" aria-label="Eliminar página actual" class="absolute top-gutter-sm right-gutter-sm z-20 inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-error transition-colors duration-state-change ease-state-change hover:bg-light-error-container hover:text-light-on-error-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-error">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+          </button>
+
+          <!-- Capa roja con rayadura si la página está marcada para eliminar -->
+          <div id="page-deleted-overlay" hidden class="absolute inset-0 z-10 pointer-events-none bg-light-error-container/35">
+            <svg class="w-full h-full" viewBox="0 0 358 560" preserveAspectRatio="none">
+              <line x1="16" y1="16" x2="342" y2="544" stroke="#BA1A1A" stroke-width="2.5" stroke-linecap="round" opacity="0.75"></line>
+              <line x1="342" y1="16" x2="16" y2="544" stroke="#BA1A1A" stroke-width="2.5" stroke-linecap="round" opacity="0.75"></line>
+            </svg>
+          </div>
+
+          <article class="flex flex-col gap-gutter-md text-light-on-surface pointer-events-none">
+            <div class="flex flex-col gap-gutter-xs pb-gutter-sm border-b border-light-outline-variant pr-gutter-xl">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">FOLIO · DOC-2026-084</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                Acuerdo de Prestación de Servicios y Confidencialidad
+              </h2>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">
+                  1. Objeto del acuerdo
+                </h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-pretty">
+                  El presente documento establece los términos bajo los cuales el Consultor prestará servicios de diseño y arquitectura de producto digital a la Compañía, garantizando la entrega puntual de entregables técnicos.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">
+                  2. Información confidencial
+                </h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-pretty">
+                  Toda especificación funcional, código fuente, modelo de datos o material visual compartido durante la vigencia del proyecto será considerado estrictamente confidencial y no podrá divulgarse sin autorización.
+                </p>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">
+                  3. Revisión y vigencia
+                </h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface text-pretty">
+                  Las partes acuerdan un periodo inicial de doce meses a partir de la fecha de firma, con revisiones trimestrales de avance mediante adenda simple.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-gutter-md pt-gutter-md mt-gutter-xs border-t border-light-outline-variant">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="h-7 border-b border-light-outline-variant"></div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Lucía Mendoza · Dirección</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Representante legal</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Capa SVG interactiva sobre el PDF -->
+          <svg id="annotation-layer" viewBox="0 0 358 560" preserveAspectRatio="none" class="absolute inset-0 w-full h-full" aria-label="Capa de anotaciones sobre el PDF">
+            <g id="strokes-group">
+              <path class="erasable-stroke transition-opacity duration-state-change" data-stroke-id="s1" d="M 28 192 Q 115 196 210 190" fill="none" stroke="#B45309" stroke-width="3.5" stroke-linecap="round" opacity="0.72"></path>
+              <path class="erasable-stroke transition-opacity duration-state-change" data-stroke-id="s2" d="M 45 304 Q 145 300 260 306" fill="none" stroke="#006C4E" stroke-width="8" stroke-linecap="round" opacity="0.28"></path>
+              <path class="erasable-stroke transition-opacity duration-state-change" data-stroke-id="s3" d="M 225 278 C 268 270, 310 284, 304 306 C 298 326, 232 324, 218 304 C 210 292, 216 280, 225 278 Z" fill="none" stroke="#903F00" stroke-width="2" stroke-linecap="round" opacity="0.85"></path>
+              <path class="erasable-stroke transition-opacity duration-state-change" data-stroke-id="s4" d="M 32 486 C 48 468, 62 494, 80 474 C 94 460, 108 488, 134 476 C 148 470, 162 482, 178 475" fill="none" stroke="#1B1C1A" stroke-width="2" stroke-linecap="round" opacity="0.85"></path>
+            </g>
+
+            <path id="lasso-path" d="M 206 266 C 254 256, 324 264, 320 306 C 316 340, 228 340, 206 314 C 194 300, 196 272, 206 266 Z" fill="#B45309" fill-opacity="0.08" stroke="#903F00" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const toolLassoBtn = document.getElementById('tool-lasso-eraser');
+      const pdfPage = document.getElementById('pdf-page');
+      const svg = document.getElementById('annotation-layer');
+      const lassoPath = document.getElementById('lasso-path');
+      const undoBtn = document.getElementById('btn-undo');
+      const redoBtn = document.getElementById('btn-redo');
+      const toggleThumbnails = document.getElementById('toggle-thumbnails');
+      const thumbnailRail = document.getElementById('thumbnail-rail');
+      const pageCounter = document.getElementById('page-counter');
+      const thumbButtons = document.querySelectorAll('.thumb-btn');
+      const deleteThumbButtons = document.querySelectorAll('.delete-thumb-btn');
+      const deleteCurrentPageBtn = document.getElementById('delete-current-page');
+      const pageDeletedOverlay = document.getElementById('page-deleted-overlay');
+
+      let activeTool = 'lasso';
+      let isDrawing = false;
+      let points = [];
+      let historyStack = [];
+      let redoStack = [];
+      let currentPage = 1;
+      const deletedPages = new Set([2]);
+
+      function renderDeletedPagesUI() {
+        document.querySelectorAll('.thumb-item').forEach(function (item) {
+          const p = Number(item.getAttribute('data-page'));
+          const isDel = deletedPages.has(p);
+          const isCurrent = p === currentPage;
+          const box = item.querySelector('.thumb-box');
+          const num = item.querySelector('.thumb-num');
+          const strike = item.querySelector('.thumb-strike');
+          const delBtn = item.querySelector('.delete-thumb-btn');
+
+          if (isDel) {
+            item.setAttribute('data-deleted', 'true');
+            box.className = 'thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-error-container border-2 border-light-error p-gutter-xs flex flex-col gap-1';
+            num.className = 'thumb-num font-mono text-mono-sm text-light-error line-through tabular-nums';
+            strike.removeAttribute('hidden');
+            delBtn.setAttribute('aria-label', 'Restaurar página ' + p);
+          } else {
+            item.removeAttribute('data-deleted');
+            strike.setAttribute('hidden', '');
+            delBtn.setAttribute('aria-label', 'Eliminar página ' + p);
+            if (isCurrent) {
+              box.className = 'thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border-2 border-light-primary p-gutter-xs flex flex-col gap-1';
+              num.className = 'thumb-num font-mono text-mono-sm text-light-primary tabular-nums';
+            } else {
+              box.className = 'thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xs flex flex-col gap-1';
+              num.className = 'thumb-num font-mono text-mono-sm text-light-on-surface-variant tabular-nums';
+            }
+          }
+        });
+
+        if (deletedPages.has(currentPage)) {
+          pageDeletedOverlay.removeAttribute('hidden');
+          pdfPage.classList.remove('border-light-outline-variant');
+          pdfPage.classList.add('border-light-error');
+        } else {
+          pageDeletedOverlay.setAttribute('hidden', '');
+          pdfPage.classList.remove('border-light-error');
+          pdfPage.classList.add('border-light-outline-variant');
+        }
+      }
+
+      function togglePageDeletion(pageNum) {
+        if (deletedPages.has(pageNum)) {
+          deletedPages.delete(pageNum);
+        } else {
+          deletedPages.add(pageNum);
+        }
+        renderDeletedPagesUI();
+      }
+
+      toolLassoBtn.addEventListener('click', function () {
+        activeTool = activeTool === 'lasso' ? 'view' : 'lasso';
+        const isLasso = activeTool === 'lasso';
+        toolLassoBtn.setAttribute('aria-pressed', String(isLasso));
+        if (isLasso) {
+          toolLassoBtn.className = 'inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary';
+          pdfPage.classList.add('lasso-cursor');
+        } else {
+          toolLassoBtn.className = 'inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary';
+          pdfPage.classList.remove('lasso-cursor');
+          lassoPath.setAttribute('d', '');
+        }
+      });
+
+      toggleThumbnails.addEventListener('click', function () {
+        const isHidden = thumbnailRail.hasAttribute('hidden');
+        if (isHidden) {
+          thumbnailRail.removeAttribute('hidden');
+          toggleThumbnails.setAttribute('aria-expanded', 'true');
+        } else {
+          thumbnailRail.setAttribute('hidden', '');
+          toggleThumbnails.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      thumbButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentPage = Number(btn.getAttribute('data-page'));
+          pageCounter.textContent = 'Pág. ' + currentPage + ' / 6';
+          renderDeletedPagesUI();
+        });
+      });
+
+      deleteThumbButtons.forEach(function (btn) {
+        btn.addEventListener('click', function (evt) {
+          evt.stopPropagation();
+          togglePageDeletion(Number(btn.getAttribute('data-delete-page')));
+        });
+      });
+
+      deleteCurrentPageBtn.addEventListener('click', function (evt) {
+        evt.stopPropagation();
+        togglePageDeletion(currentPage);
+      });
+
+      function getSvgPoint(evt) {
+        const rect = svg.getBoundingClientRect();
+        return {
+          x: ((evt.clientX - rect.left) / rect.width) * 358,
+          y: ((evt.clientY - rect.top) / rect.height) * 560
+        };
+      }
+
+      function pointInPolygon(pt, vs) {
+        let inside = false;
+        for (let i = 0, j = vs.length - 1; i < vs.length; j = i++) {
+          const xi = vs[i].x, yi = vs[i].y;
+          const xj = vs[j].x, yj = vs[j].y;
+          const intersect = ((yi > pt.y) !== (yj > pt.y)) &&
+            (pt.x < ((xj - xi) * (pt.y - yi)) / (yj - yi + 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function strokeIntersectsLasso(strokeEl, lassoPts) {
+        if (lassoPts.length < 3) return false;
+        const len = strokeEl.getTotalLength();
+        for (let i = 0; i <= 16; i++) {
+          const pt = strokeEl.getPointAtLength((len * i) / 16);
+          if (pointInPolygon({ x: pt.x, y: pt.y }, lassoPts)) return true;
+        }
+        return false;
+      }
+
+      pdfPage.addEventListener('pointerdown', function (evt) {
+        if (activeTool !== 'lasso') return;
+        isDrawing = true;
+        points = [getSvgPoint(evt)];
+        lassoPath.setAttribute('d', 'M ' + points[0].x.toFixed(1) + ' ' + points[0].y.toFixed(1));
+        pdfPage.setPointerCapture(evt.pointerId);
+      });
+
+      pdfPage.addEventListener('pointermove', function (evt) {
+        if (!isDrawing || activeTool !== 'lasso') return;
+        const pt = getSvgPoint(evt);
+        points.push(pt);
+        lassoPath.setAttribute('d', points.map(function (p, idx) {
+          return (idx === 0 ? 'M ' : 'L ') + p.x.toFixed(1) + ' ' + p.y.toFixed(1);
+        }).join(' ') + ' Z');
+      });
+
+      pdfPage.addEventListener('pointerup', function () {
+        if (!isDrawing || activeTool !== 'lasso') return;
+        isDrawing = false;
+        const erasedNow = [];
+        document.querySelectorAll('.erasable-stroke').forEach(function (el) {
+          if (!el.hasAttribute('hidden') && strokeIntersectsLasso(el, points)) {
+            el.setAttribute('hidden', '');
+            erasedNow.push(el);
+          }
+        });
+        if (erasedNow.length > 0) {
+          historyStack.push(erasedNow);
+          redoStack = [];
+        }
+        lassoPath.setAttribute('d', '');
+      });
+
+      undoBtn.addEventListener('click', function () {
+        if (historyStack.length === 0) return;
+        const lastBatch = historyStack.pop();
+        lastBatch.forEach(function (el) { el.removeAttribute('hidden'); });
+        redoStack.push(lastBatch);
+      });
+
+      redoBtn.addEventListener('click', function () {
+        if (redoStack.length === 0) return;
+        const batch = redoStack.pop();
+        batch.forEach(function (el) { el.setAttribute('hidden', ''); });
+        historyStack.push(batch);
+      });
+    })();
+  </script>
+
+
+</body></html>
