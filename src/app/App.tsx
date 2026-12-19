@@ -11,6 +11,13 @@ const screenPaths = {
   'upload-mobile': '/screens/pdf-upload-mobile/SubirPDFMovil.html',
 } as const
 
+const initialPaths = {
+  viewer: screenPaths.upload,
+  upload: screenPaths.upload,
+  'viewer-mobile': screenPaths['upload-mobile'],
+  'upload-mobile': screenPaths['upload-mobile'],
+} as const
+
 type ScreenId = keyof typeof screenPaths
 
 function getScreenId(): ScreenId {
@@ -25,7 +32,7 @@ function dispatch(hostDocument: Document, name: string) {
 export default function App() {
   const screenId = getScreenId()
   const mobile = screenId.endsWith('-mobile')
-  const [src, setSrc] = useState(screenPaths[screenId])
+  const [src, setSrc] = useState<string>(initialPaths[screenId])
   const [file, setFile] = useState<File | null>(null)
   const rootRef = useRef<Root | null>(null)
   const fileRef = useRef<File | null>(null)
