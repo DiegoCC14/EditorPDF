@@ -25,15 +25,17 @@ export function PdfIframeRuntime({ fileName, fileData, mobile, hostDocument }: P
   const [drawing, setDrawing] = useState(false)
   const [pageWidth, setPageWidth] = useState(mobile ? 358 : 680)
   const [pageImages, setPageImages] = useState<Map<number, string>>(new Map())
-  const [workingBytes, setWorkingBytes] = useState<Uint8Array>(originalBytes)
   const [loading, setLoading] = useState(true)
   const [pdfError, setPdfError] = useState('')
   const pageRef = useRef<HTMLDivElement>(null)
   const pdfRef = useRef<PDFDocumentProxy | null>(null)
+  const workingBytesRef = useRef<Uint8Array>(originalBytes)
+  const rebuildVersionRef = useRef(0)
+  const rebuildPromiseRef = useRef<Promise<void> | null>(null)
 
   const activePages = useMemo(() => Array.from({ length: numPages }, (_, index) => index + 1).filter((page) => !deletedPages.has(page)), [deletedPages, numPages])
 
-  const renderPdfPages = useCallback(async (bytes: Uint8Array, pages: number[]) => {
+  const renderPdfPages = useCallback(async (bytes: Uint8Array, pages: number[], version: number) => {
     setLoading(true)
     const loadingTask = getDocument({
       data: new Uint8Array(bytes),
@@ -43,7 +45,6 @@ export function PdfIframeRuntime({ fileName, fileData, mobile, hostDocument }: P
       useSystemFonts: true,
     })
     const pdf = await loadingTask.promise
-    pdfRef.current?.cleanup()
     pdfRef.current = pdf
     const renderWidth = Math.max(900, Math.min(1400, Math.round(pageWidth * 2)))
     const urls = await Promise.all(pages.map(async (_, index) => {
@@ -58,39 +59,49 @@ export function PdfIframeRuntime({ fileName, fileData, mobile, hostDocument }: P
       await page.render({ canvasContext: context, canvas, viewport }).promise
       return canvas.toDataURL('image/png')
     }))
+    if (version !== rebuildVersionRef.current) return
     setPageImages(new Map(pages.map((page, index) => [page, urls[index]])))
     setLoading(false)
   }, [hostDocument, pageWidth])
 
-  const rebuildDocument = useCallback(async (removed: Set<number>, storedMasks: Mask[]) => {
-    setPdfError('')
-    const pdf = await PDFDocument.load(originalBytes)
-    const originalPages = pdf.getPageCount()
-    const pages = Array.from({ length: originalPages }, (_, index) => index + 1).filter((page) => !removed.has(page))
+  const rebuildDocument = useCallback((removed: Set<number>, storedMasks: Mask[]) => {
+    const version = rebuildVersionRef.current + 1
+    rebuildVersionRef.current = version
+    const operation = (async () => {
+      setPdfError('')
+      const pdf = await PDFDocument.load(originalBytes)
+      const originalPages = pdf.getPageCount()
+      const pages = Array.from({ length: originalPages }, (_, index) => index + 1).filter((page) => !removed.has(page))
 
-    for (const pageNumber of [...removed].sort((a, b) => b - a)) pdf.removePage(pageNumber - 1)
+      storedMasks.forEach((mask) => {
+        if (mask.page < 1 || mask.page > originalPages) return
+        // Las máscaras usan la numeración original del documento. Aplícalas
+        // antes de borrar páginas para que su índice nunca cambie.
+        const page = pdf.getPage(mask.page - 1)
+        const width = page.getWidth()
+        const height = page.getHeight()
+        if (mask.points.length < 3) return
+        const [first, ...remaining] = mask.points
+        const path = [
+          `M ${first.x * width} ${first.y * height}`,
+          ...remaining.map((point) => `L ${point.x * width} ${point.y * height}`),
+          'Z',
+        ].join(' ')
+        // Use the traced polygon itself; an axis-aligned bounding box erases
+        // content outside the user's lasso on diagonal or curved selections.
+        page.drawSvgPath(path, { x: 0, y: height, color: rgb(1, 1, 1), opacity: 1 })
+      })
 
-    storedMasks.forEach((mask) => {
-      const activeIndex = pages.indexOf(mask.page)
-      if (activeIndex < 0) return
-      // `mask.page` conserva el número original; `activeIndex` apunta a la
-      // posición actual después de quitar páginas anteriores.
-      const page = pdf.getPage(activeIndex)
-      const width = page.getWidth()
-      const height = page.getHeight()
-      const xs = mask.points.map((point) => point.x * width)
-      const ys = mask.points.map((point) => point.y * height)
-      const left = Math.min(...xs)
-      const top = Math.min(...ys)
-      const right = Math.max(...xs)
-      const bottom = Math.max(...ys)
-      page.drawRectangle({ x: left, y: height - bottom, width: right - left, height: bottom - top, color: rgb(1, 1, 1), opacity: 1 })
-    })
+      for (const pageNumber of [...removed].sort((a, b) => b - a)) pdf.removePage(pageNumber - 1)
 
-    const bytes = new Uint8Array(await pdf.save())
-    setWorkingBytes(bytes)
-    setNumPages(originalPages)
-    await renderPdfPages(bytes, pages)
+      const bytes = new Uint8Array(await pdf.save())
+      if (version !== rebuildVersionRef.current) return
+      workingBytesRef.current = bytes
+      setNumPages(originalPages)
+      await renderPdfPages(bytes, pages, version)
+    })()
+    rebuildPromiseRef.current = operation
+    return operation
   }, [originalBytes, renderPdfPages])
 
   useEffect(() => {
@@ -111,9 +122,10 @@ export function PdfIframeRuntime({ fileName, fileData, mobile, hostDocument }: P
     return () => observer.disconnect()
   }, [mobile])
 
-  const downloadPdf = useCallback(() => {
-    window.parent.postMessage({ type: 'stitch-pdf-download', name: fileName || 'documento.pdf', bytes: workingBytes.buffer }, '*')
-  }, [fileName, workingBytes])
+  const downloadPdf = useCallback(async () => {
+    await rebuildPromiseRef.current?.catch(() => undefined)
+    window.parent.postMessage({ type: 'stitch-pdf-download', name: fileName || 'documento.pdf', bytes: workingBytesRef.current.buffer }, '*')
+  }, [fileName])
 
   useEffect(() => {
     const toggleLasso = () => setLassoEnabled((value) => !value)
@@ -163,7 +175,10 @@ export function PdfIframeRuntime({ fileName, fileData, mobile, hostDocument }: P
 
   const pointFromEvent = (event: ReactPointerEvent<SVGSVGElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
-    return { x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height }
+    return {
+      x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)),
+    }
   }
   const startLasso = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (!lassoEnabled) return
@@ -197,15 +212,18 @@ export function PdfIframeRuntime({ fileName, fileData, mobile, hostDocument }: P
     <aside id="thumbnail-rail" aria-label="Miniaturas de páginas" className="w-full md:w-44 shrink-0 bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant p-gutter-md flex md:flex-col items-center gap-gutter-md overflow-x-auto md:overflow-y-auto">
       {Array.from({ length: numPages }, (_, index) => index + 1).map((page) => {
         const deleted = deletedPages.has(page)
-        return <div className={`${thumbClass} ${deleted ? 'opacity-60 grayscale' : ''}`} data-page={page} key={page}>
+        return <div className={`${thumbClass} ${deleted ? 'opacity-100' : ''}`} data-page={page} key={page}>
           <button type="button" aria-label={`Ir a página ${page}`} onClick={() => !deleted && setCurrentPage(page)} className="thumb-btn flex flex-col items-center gap-gutter-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded">
-            <div className={`thumb-box relative overflow-hidden w-14 h-20 rounded-sm bg-light-surface-container-lowest border-2 ${page === currentPage ? 'border-light-primary' : 'border-light-outline-variant'} p-gutter-xs flex flex-col gap-1`}>
-              {pageImages.get(page) && <img src={pageImages.get(page)} alt={`Miniatura página ${page}`} className="block h-full w-full object-contain" />}
-              {deleted && <span aria-hidden="true" className="pointer-events-none absolute left-1 right-1 top-1/2 z-20 h-0.5 -rotate-12 bg-light-error" />}
+            <div className={`thumb-box relative overflow-hidden w-14 h-20 rounded-sm border-2 ${deleted ? 'border-light-error bg-light-error-container' : `bg-light-surface-container-lowest ${page === currentPage ? 'border-light-primary' : 'border-light-outline-variant'}`} p-gutter-xs flex flex-col gap-1`}>
+              {pageImages.get(page) && <img src={pageImages.get(page)} alt={`Miniatura página ${page}`} className={`block h-full w-full object-contain ${deleted ? 'opacity-35' : ''}`} />}
+              {deleted && <>
+                <span aria-hidden="true" className="pointer-events-none absolute left-0.5 right-0.5 top-1/2 z-20 h-0.5 -rotate-45 bg-light-error" />
+                <span aria-hidden="true" className="pointer-events-none absolute left-0.5 right-0.5 top-1/2 z-20 h-0.5 rotate-45 bg-light-error" />
+              </>}
             </div>
-            <span className={`font-mono text-mono-sm text-light-on-surface-variant tabular-nums ${deleted ? 'line-through decoration-light-error decoration-2' : ''}`}>{page}</span>
+            <span className={`font-mono text-mono-sm tabular-nums ${deleted ? 'text-light-error font-semibold' : 'text-light-on-surface-variant'}`}>{page}</span>
           </button>
-          <button type="button" aria-label={deleted ? `Restaurar página ${page}` : `Eliminar página ${page}`} onClick={() => deletePage(page)} className="delete-thumb-btn absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant text-light-error opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity duration-state-change ease-state-change">{icon(deleted ? 'restore' : 'delete')}</button>
+          <button type="button" aria-label={deleted ? `Restaurar página ${page}` : `Eliminar página ${page}`} title={deleted ? `Restaurar página ${page}` : `Eliminar página ${page}`} onClick={() => deletePage(page)} className={`delete-thumb-btn absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full flex items-center justify-center bg-light-surface-container-lowest border border-light-outline-variant text-light-error ${deleted ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'} transition-opacity duration-state-change ease-state-change`}>{icon('delete')}</button>
         </div>
       })}
     </aside>
