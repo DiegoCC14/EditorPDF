@@ -133,6 +133,10 @@ globalThis.tailwind.config = {
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
+  <style id="local-upload-layout">
+    body > div:first-child { min-height: 100dvh !important; height: 100dvh; }
+    body > div > main { min-height: 0; height: calc(100dvh - 220px); justify-content: flex-start; gap: 12px; padding-top: 16px; }
+  </style>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
@@ -265,7 +269,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         headerTitle.textContent = file.name;
         headerTitle.classList.remove('text-light-on-surface-variant');
         headerTitle.classList.add('text-light-on-surface');
-        window.parent.postMessage({ type: 'stitch-pdf-selected', file: file }, '*');
+        const reader = new FileReader();
+        reader.onload = () => window.parent.postMessage({ type: 'stitch-pdf-selected', name: file.name, bytes: reader.result }, '*');
+        reader.readAsArrayBuffer(file);
       }
 
       selectBtn.addEventListener('click', function (evt) {

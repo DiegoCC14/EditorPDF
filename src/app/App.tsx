@@ -19,6 +19,7 @@ const initialPaths = {
 } as const
 
 type ScreenId = keyof typeof screenPaths
+type PdfPayload = { name: string; data: Uint8Array }
 
 function getScreenId(): ScreenId {
   const requested = new URLSearchParams(window.location.search).get('screen')
@@ -33,16 +34,28 @@ export default function App() {
   const screenId = getScreenId()
   const mobile = screenId.endsWith('-mobile')
   const [src, setSrc] = useState<string>(initialPaths[screenId])
-  const [file, setFile] = useState<File | null>(null)
+  const [fileName, setFileName] = useState('')
   const rootRef = useRef<Root | null>(null)
-  const fileRef = useRef<File | null>(null)
+  const fileRef = useRef<PdfPayload | null>(null)
 
   useEffect(() => {
-    const handleMessage = (event: MessageEvent<{ type?: string; file?: File }>) => {
-      if (event.data?.type !== 'stitch-pdf-selected' || !event.data.file) return
-      fileRef.current = event.data.file
-      setFile(event.data.file)
-      setSrc(mobile ? screenPaths['viewer-mobile'] : screenPaths.viewer)
+    const handleMessage = (event: MessageEvent<{ type?: string; name?: string; bytes?: ArrayBuffer; file?: File }>) => {
+      if (event.data?.type !== 'stitch-pdf-selected') return
+      if (event.data.bytes) {
+        const payload = { name: event.data.name || 'documento.pdf', data: new Uint8Array(event.data.bytes) }
+        fileRef.current = payload
+        setFileName(payload.name)
+        setSrc(mobile ? screenPaths['viewer-mobile'] : screenPaths.viewer)
+        return
+      }
+      if (event.data.file) {
+        void event.data.file.arrayBuffer().then((buffer) => {
+          const payload = { name: event.data.name || event.data.file?.name || 'documento.pdf', data: new Uint8Array(buffer) }
+          fileRef.current = payload
+          setFileName(payload.name)
+          setSrc(mobile ? screenPaths['viewer-mobile'] : screenPaths.viewer)
+        })
+      }
     }
     window.addEventListener('message', handleMessage)
     return () => window.removeEventListener('message', handleMessage)
@@ -67,7 +80,7 @@ export default function App() {
       main?.remove()
     }
     rootRef.current = createRoot(mountPoint)
-    rootRef.current.render(<PdfIframeRuntime file={fileRef.current} mobile={mobile} hostDocument={frameDocument} />)
+    rootRef.current.render(<PdfIframeRuntime fileName={fileRef.current.name} fileData={fileRef.current.data} mobile={mobile} hostDocument={frameDocument} />)
 
     const bind = (id: string, eventName: string) => {
       frameDocument.getElementById(id)?.addEventListener('click', () => dispatch(frameDocument, eventName))
@@ -85,23 +98,14 @@ export default function App() {
     const frame = event.currentTarget
     const frameDocument = frame.contentDocument
     if (!frameDocument) return
-    const onFileChange = (event: Event) => {
-      const input = event.target as HTMLInputElement
-      const selected = input.files?.[0]
-      if (!selected) return
-      fileRef.current = selected
-      setFile(selected)
-      setSrc(mobile ? screenPaths['viewer-mobile'] : screenPaths.viewer)
-    }
-    frameDocument.addEventListener('change', onFileChange, { capture: true, once: true })
     if (fileRef.current) mountRuntime(frame)
-  }, [mobile, mountRuntime])
+  }, [mountRuntime])
 
   useEffect(() => () => rootRef.current?.unmount(), [])
 
   return (
     <main className="screen-host">
-      <iframe key={`${src}-${file?.name ?? 'empty'}`} title="Visor PDF" src={src} onLoad={handleFrameLoad} />
+      <iframe key={`${src}-${fileName || 'empty'}`} title="Visor PDF" src={src} onLoad={handleFrameLoad} />
     </main>
   )
 }

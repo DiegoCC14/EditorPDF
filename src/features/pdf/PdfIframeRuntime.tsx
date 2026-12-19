@@ -6,7 +6,8 @@ import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
 
 type PdfIframeRuntimeProps = {
-  file: File
+  fileName: string
+  fileData: Uint8Array
   mobile: boolean
   hostDocument: Document
 }
@@ -20,7 +21,7 @@ function pointsToSvg(points: Point[]) {
   return points.map((point) => `${point.x * 100},${point.y * 100}`).join(' ')
 }
 
-export function PdfIframeRuntime({ file, mobile, hostDocument }: PdfIframeRuntimeProps) {
+export function PdfIframeRuntime({ fileData, mobile, hostDocument }: PdfIframeRuntimeProps) {
   const [numPages, setNumPages] = useState(0)
   const [currentPage, setCurrentPage] = useState(1)
   const [deletedPages, setDeletedPages] = useState<Set<number>>(new Set())
@@ -30,6 +31,7 @@ export function PdfIframeRuntime({ file, mobile, hostDocument }: PdfIframeRuntim
   const [draft, setDraft] = useState<Point[]>([])
   const [drawing, setDrawing] = useState(false)
   const [pageWidth, setPageWidth] = useState(mobile ? 358 : 680)
+  const [pdfError, setPdfError] = useState('')
   const pageRef = useRef<HTMLDivElement>(null)
 
   const activePages = useMemo(
@@ -117,7 +119,13 @@ export function PdfIframeRuntime({ file, mobile, hostDocument }: PdfIframeRuntim
   const thumbClass = 'thumb-item relative group shrink-0'
 
   return (
-    <Document file={file} onLoadSuccess={({ numPages: loadedPages }) => setNumPages(loadedPages)} loading={null}>
+    <Document
+      file={{ data: fileData }}
+      onLoadSuccess={({ numPages: loadedPages }) => { setPdfError(''); setNumPages(loadedPages) }}
+      onLoadError={(error) => setPdfError(error.message || 'No se pudo leer el PDF.')}
+      loading={<div className="flex min-h-[360px] items-center justify-center text-light-on-surface-variant">Abriendo PDF…</div>}
+      error={<div className="flex min-h-[360px] flex-col items-center justify-center gap-gutter-sm text-center text-light-error"><span className="material-symbols-outlined text-[32px]" aria-hidden="true">error</span><strong>No se pudo abrir este PDF</strong><span>{pdfError || 'El archivo puede estar dañado o protegido.'}</span></div>}
+    >
       <div className="flex-1 flex flex-col md:flex-row">
       <aside id="thumbnail-rail" aria-label="Miniaturas de páginas" className="w-full md:w-44 shrink-0 bg-light-surface-container-low border-b md:border-b-0 md:border-r border-light-outline-variant p-gutter-md flex md:flex-col items-center gap-gutter-md overflow-x-auto md:overflow-y-auto">
         {Array.from({ length: numPages }, (_, index) => index + 1).map((page) => {
