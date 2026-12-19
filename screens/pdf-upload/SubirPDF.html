@@ -289,6 +289,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         headerTitle.textContent = file.name;
         headerTitle.classList.remove('text-light-on-surface-variant');
         headerTitle.classList.add('text-light-on-surface');
+        window.parent.postMessage({ type: 'stitch-pdf-selected', file: file }, '*');
       }
 
       selectBtn.addEventListener('click', function (evt) {

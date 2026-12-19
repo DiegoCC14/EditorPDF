@@ -1,25 +1,100 @@
-import { PdfEditor } from '../features/pdf/PdfEditor'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import type { Root } from 'react-dom/client'
+import type { SyntheticEvent } from 'react'
+import { PdfIframeRuntime } from '../features/pdf/PdfIframeRuntime'
 
-const screens = {
-  viewer: false,
-  upload: false,
-  'viewer-mobile': true,
-  'upload-mobile': true,
+const screenPaths = {
+  viewer: '/screens/pdf-viewer/VisorPDF.html',
+  upload: '/screens/pdf-upload/SubirPDF.html',
+  'viewer-mobile': '/screens/pdf-viewer-mobile/VisorPDFMovil.html',
+  'upload-mobile': '/screens/pdf-upload-mobile/SubirPDFMovil.html',
 } as const
 
-type ScreenId = keyof typeof screens
+type ScreenId = keyof typeof screenPaths
 
 function getScreenId(): ScreenId {
   const requested = new URLSearchParams(window.location.search).get('screen')
-  return requested && requested in screens ? (requested as ScreenId) : 'viewer'
+  return requested && requested in screenPaths ? (requested as ScreenId) : 'viewer'
+}
+
+function dispatch(hostDocument: Document, name: string) {
+  hostDocument.dispatchEvent(new Event(name))
 }
 
 export default function App() {
   const screenId = getScreenId()
+  const mobile = screenId.endsWith('-mobile')
+  const [src, setSrc] = useState(screenPaths[screenId])
+  const [file, setFile] = useState<File | null>(null)
+  const rootRef = useRef<Root | null>(null)
+  const fileRef = useRef<File | null>(null)
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent<{ type?: string; file?: File }>) => {
+      if (event.data?.type !== 'stitch-pdf-selected' || !event.data.file) return
+      fileRef.current = event.data.file
+      setFile(event.data.file)
+      setSrc(mobile ? screenPaths['viewer-mobile'] : screenPaths.viewer)
+    }
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [mobile])
+
+  const mountRuntime = useCallback((frame: HTMLIFrameElement) => {
+    const frameDocument = frame.contentDocument
+    if (!frameDocument || !fileRef.current) return
+    const rail = frameDocument.getElementById('thumbnail-rail')
+    const desktopWorkspace = frameDocument.querySelector('body > div > div.flex-1.flex.flex-col.md\\:flex-row') as HTMLElement | null
+    const workspace = desktopWorkspace ?? rail?.parentElement
+    if (!workspace || !rail) return
+    rootRef.current?.unmount()
+    const mountPoint = frameDocument.createElement('div')
+    mountPoint.style.display = 'contents'
+    if (desktopWorkspace) {
+      workspace.replaceChildren(mountPoint)
+    } else {
+      const main = rail.nextElementSibling
+      workspace.insertBefore(mountPoint, rail)
+      rail.remove()
+      main?.remove()
+    }
+    rootRef.current = createRoot(mountPoint)
+    rootRef.current.render(<PdfIframeRuntime file={fileRef.current} mobile={mobile} hostDocument={frameDocument} />)
+
+    const bind = (id: string, eventName: string) => {
+      frameDocument.getElementById(id)?.addEventListener('click', () => dispatch(frameDocument, eventName))
+    }
+    bind('tool-lasso-eraser', 'pdf:toggle-lasso')
+    bind('btn-undo', 'pdf:undo')
+    bind('zoom-in', 'pdf:zoom-in')
+    bind('zoom-out', 'pdf:zoom-out')
+    bind('toggle-thumbnails', 'pdf:toggle-thumbnails')
+    const title = frameDocument.querySelector('#header-doc-title, h1')
+    if (title) title.textContent = fileRef.current.name
+  }, [mobile])
+
+  const handleFrameLoad = useCallback((event: SyntheticEvent<HTMLIFrameElement>) => {
+    const frame = event.currentTarget
+    const frameDocument = frame.contentDocument
+    if (!frameDocument) return
+    const onFileChange = (event: Event) => {
+      const input = event.target as HTMLInputElement
+      const selected = input.files?.[0]
+      if (!selected) return
+      fileRef.current = selected
+      setFile(selected)
+      setSrc(mobile ? screenPaths['viewer-mobile'] : screenPaths.viewer)
+    }
+    frameDocument.addEventListener('change', onFileChange, { capture: true, once: true })
+    if (fileRef.current) mountRuntime(frame)
+  }, [mobile, mountRuntime])
+
+  useEffect(() => () => rootRef.current?.unmount(), [])
 
   return (
     <main className="screen-host">
-      <PdfEditor mobile={screens[screenId]} initialMode={screenId.includes('upload') ? 'upload' : 'viewer'} />
+      <iframe key={`${src}-${file?.name ?? 'empty'}`} title="Visor PDF" src={src} onLoad={handleFrameLoad} />
     </main>
   )
 }
