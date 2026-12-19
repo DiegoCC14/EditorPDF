@@ -74,6 +74,42 @@
         ],
         "createdAt": "2026-12-19T18:40:27.159Z",
         "reason": "user confirmed: Stitch reference view must remain visually unchanged"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "screens/pdf-viewer/VisorPDF.html"
+        ],
+        "createdAt": "2026-12-19T19:44:15.619Z",
+        "reason": "user confirmed: preserve the exact Stitch view"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "public/screens/pdf-viewer/VisorPDF.html"
+        ],
+        "createdAt": "2026-12-19T19:44:15.854Z",
+        "reason": "user confirmed: preserve the exact Stitch view"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "screens/pdf-viewer-mobile/VisorPDFMovil.html"
+        ],
+        "createdAt": "2026-12-19T19:44:16.026Z",
+        "reason": "user confirmed: preserve the exact Stitch view"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "public/screens/pdf-viewer-mobile/VisorPDFMovil.html"
+        ],
+        "createdAt": "2026-12-19T19:44:16.188Z",
+        "reason": "user confirmed: preserve the exact Stitch view"
       }
     ]
   }

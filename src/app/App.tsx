@@ -40,6 +40,17 @@ export default function App() {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent<{ type?: string; name?: string; bytes?: ArrayBuffer; file?: File }>) => {
+      if (event.data?.type === 'stitch-pdf-download' && event.data.bytes) {
+        const url = URL.createObjectURL(new Blob([event.data.bytes], { type: 'application/pdf' }))
+        const link = document.createElement('a')
+        link.href = url
+        link.download = event.data.name || 'documento.pdf'
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+        return
+      }
       if (event.data?.type !== 'stitch-pdf-selected') return
       if (event.data.bytes) {
         const payload = { name: event.data.name || 'documento.pdf', data: new Uint8Array(event.data.bytes) }
@@ -90,6 +101,7 @@ export default function App() {
     bind('zoom-in', 'pdf:zoom-in')
     bind('zoom-out', 'pdf:zoom-out')
     bind('toggle-thumbnails', 'pdf:toggle-thumbnails')
+    bind('btn-download', 'pdf:download')
     const title = frameDocument.querySelector('#header-doc-title, h1')
     if (title) title.textContent = fileRef.current.name
   }, [mobile])
