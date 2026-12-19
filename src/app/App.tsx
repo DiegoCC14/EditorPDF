@@ -1,52 +1,35 @@
-import { useState } from 'react'
-import { AppShell } from '@/components/layout/AppShell'
-
-const screens = [
-  {
-    label: 'Lazo borrador',
+const screens = {
+  viewer: {
+    title: 'Visor PDF — Lazo borrador',
     path: '/screens/pdf-viewer/VisorPDF.html',
   },
-  {
-    label: 'Subir documento',
+  upload: {
+    title: 'Visor PDF — Subir documento',
     path: '/screens/pdf-upload/SubirPDF.html',
   },
-  {
-    label: 'Visor móvil',
+  'viewer-mobile': {
+    title: 'Visor PDF — Móvil',
     path: '/screens/pdf-viewer-mobile/VisorPDFMovil.html',
   },
-  {
-    label: 'Subir documento móvil',
+  'upload-mobile': {
+    title: 'Visor PDF — Subir documento (Móvil)',
     path: '/screens/pdf-upload-mobile/SubirPDFMovil.html',
   },
-] as const
+} as const
+
+type ScreenId = keyof typeof screens
+
+function getScreenId(): ScreenId {
+  const requested = new URLSearchParams(window.location.search).get('screen')
+  return requested && requested in screens ? (requested as ScreenId) : 'viewer'
+}
 
 export default function App() {
-  const [selectedScreen, setSelectedScreen] = useState(0)
-  const screen = screens[selectedScreen]
+  const screen = screens[getScreenId()]
 
   return (
-    <AppShell>
-      <section className="screen-preview" aria-label="Vistas de Stitch">
-        <nav className="screen-selector" aria-label="Seleccionar vista">
-          {screens.map((item, index) => (
-            <button
-              key={item.path}
-              type="button"
-              className={index === selectedScreen ? 'active' : ''}
-              onClick={() => setSelectedScreen(index)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-        <div className="screen-frame">
-          <iframe
-            key={screen.path}
-            title={screen.label}
-            src={screen.path}
-          />
-        </div>
-      </section>
-    </AppShell>
+    <main className="screen-host">
+      <iframe title={screen.title} src={screen.path} />
+    </main>
   )
 }
